@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Redwood Agent App</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background: #1b4332; color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .header { padding: 30px 20px; text-align: center; }
+        .card { background: white; color: #333; width: 90%; max-width: 400px; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); box-sizing: border-box; }
+        h2 { color: #1b4332; margin-top: 0; font-size: 1.2rem; text-align: center; }
+        input, select { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #eee; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
+        .btn-capture { background: #bc4749; color: white; border: none; width: 100%; padding: 18px; font-weight: bold; border-radius: 10px; margin-top: 10px; font-size: 1.1rem; cursor: pointer; }
+        #status { margin-top: 15px; font-weight: bold; text-align: center; height: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="font-weight: 900; font-size: 1.5rem; letter-spacing: 1px;">REDWOOD INSURANCE</div>
+        <p style="opacity: 0.8;">Modo Captura Presencial</p>
+    </div>
+
+    <div class="card">
+        <h2>Nuevo Prospecto</h2>
+        <form id="agent-form">
+            <input type="text" name="name" placeholder="Nombre completo" required>
+            <input type="tel" name="phone" placeholder="Teléfono" required>
+            <input type="text" name="zip" placeholder="Código Postal" required>
+            <select name="type">
+                <option value="medicare">Medicare</option>
+                <option value="individual">Salud Individual</option>
+            </select>
+            <button type="submit" class="btn-capture">REGISTRAR EN CRM</button>
+        </form>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        /* USA LA MISMA URL QUE EN LA WEB PRINCIPAL */
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbybqVHboOG803zTGPev1uSC8oz-7V2HuzjLGrKr80eu-Qm7xOiVXQfn6OtAPKCR12gB/exec';
+        const form = document.getElementById('agent-form');
+        const status = document.getElementById('status');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            status.innerText = "Sincronizando...";
+            status.style.color = "orange";
+
+            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+                .then(response => {
+                    status.innerText = "¡REGISTRADO CON ÉXITO!";
+                    status.style.color = "green";
+                    form.reset();
+                    setTimeout(() => { status.innerText = ""; }, 3000);
+                })
+                .catch(error => {
+                    status.innerText = "ERROR DE CONEXIÓN";
+                    status.style.color = "red";
+                });
+        });
+    </script>
+</body>
+</html>
